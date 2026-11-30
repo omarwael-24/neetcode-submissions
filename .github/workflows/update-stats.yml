@@ -1,0 +1,54 @@
+name: Update NeetCode Stats
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-readme:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate Stats
+        run: |
+          python3 -c '
+          import os, glob
+
+          topics = {}
+          total = 0
+          for root, dirs, files in os.walk("."):
+              if ".git" in root or ".github" in root:
+                  continue
+              py_files = [f for f in files if f.endswith(".py")]
+              if py_files:
+                  parts = root.strip("./").split(os.sep)
+                  topic = parts[0] if len(parts) > 0 else "General"
+                  topics[topic] = topics.get(topic, 0) + 1
+                  total += 1
+
+          lines = [
+              "# neetcode-submissions\n",
+              f"**Total Problems Solved:** `{total}`\n",
+              "## Breakdown by Topic\n",
+              "| Topic | Solved |",
+              "| :--- | :---: |"
+          ]
+          for t, count in sorted(topics.items(), key=lambda x: -x[1]):
+              lines.append(f"| {t} | {count} |")
+
+          with open("README.md", "w") as f:
+              f.write("\n".join(lines) + "\n")
+          '
+
+      - name: Commit updated README
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add README.md
+          git diff --quiet && git diff --staged --quiet || git commit -m "chore: update solved stats"
+          git push
