@@ -1,9 +1,9 @@
 # neetcode-submissions
 
-**Total Problems Solved:** `7`
+**Total Problems Solved:** `8`
 
 ## Breakdown by Topic
 
 | Topic | Solved |
 | :--- | :---: |
-| Data Structures & Algorithms | 7 |
+| Data Structures & Algorithms | 8 |
